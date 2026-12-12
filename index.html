@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>ProHard</title>
-<!-- "casca" para o iPad: instalada pela Tela de Início, abre o lançador em tela cheia (sem barra do Safari) -->
+<!-- "casca" para o iPad: instalada pela Tela de Início, abre o lançador em tela cheia (sem barra do Safari).
+     Sem <link rel="manifest">: o iOS usaria o start_url do manifest e perderia o ?pin= do link.
+     O PIN fica guardado no aparelho (localStorage); se faltar, a página pede uma vez. -->
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -11,22 +13,38 @@
 <meta name="apple-mobile-web-app-title" content="ProHard">
 <meta name="theme-color" content="#0b1220">
 <link rel="apple-touch-icon" href="icone.png">
-<link rel="manifest" href="manifest.json">
 <style>
 html,body{margin:0;height:100%;background:#0b1220;overflow:hidden;font-family:system-ui,-apple-system,sans-serif;color:#f4f6fb}
 iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
-#dica{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:22px;line-height:1.5}
-#dica b{color:#f5b400}
+#pede{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px}
+#pede form{background:#141d31;border-radius:16px;padding:28px 30px;width:min(360px,90vw)}
+#pede h1{margin:0 0 6px;font-size:26px;color:#f5b400;letter-spacing:1px}
+#pede p{margin:0 0 18px;font-size:16px;opacity:.8}
+#pede input{width:100%;box-sizing:border-box;font-size:24px;padding:12px;border-radius:10px;border:1px solid #2a3654;background:#0b1220;color:#fff;text-align:center;margin-bottom:14px}
+#pede button{width:100%;font-size:20px;font-weight:700;padding:12px;border:0;border-radius:10px;background:#f5b400;color:#111}
 </style>
 </head>
 <body>
 <iframe id="app" allow="fullscreen"></iframe>
-<div id="dica"><div><b>Falta o PIN no link.</b><br>Abra este endereço com <b>?pin=SEU_PIN</b> no final e depois use<br>Compartilhar → Adicionar à Tela de Início.</div></div>
+<div id="pede"><form id="f"><h1>PROHARD</h1><p>Digite o PIN do lançador (só na primeira vez).</p>
+<input id="pin" type="password" inputmode="numeric" autocomplete="off"><button>Entrar</button></form></div>
 <script>
 const APP = "https://script.google.com/macros/s/AKfycbwFugod3-u6D-7OzyCgw92lnDXBbp0efuOoQQsZoS8COZmgcrqMgHkntsORZJFMGBk0/exec";
-const pin = new URLSearchParams(location.search).get("pin");
-if (pin) document.getElementById("app").src = APP + "?pin=" + encodeURIComponent(pin);
-else document.getElementById("dica").style.display = "flex";
+const KEY = "prohard_pin";
+function abrir(pin){ document.getElementById("pede").style.display="none"; document.getElementById("app").src = APP + "?pin=" + encodeURIComponent(pin); }
+let pin = new URLSearchParams(location.search).get("pin");
+try { if (pin) localStorage.setItem(KEY, pin); else pin = localStorage.getItem(KEY); } catch(e) {}
+if (pin) abrir(pin);
+else {
+  document.getElementById("pede").style.display = "flex";
+  document.getElementById("f").onsubmit = e => {
+    e.preventDefault();
+    const v = document.getElementById("pin").value.trim();
+    if (!v) return;
+    try { localStorage.setItem(KEY, v); } catch(err) {}
+    abrir(v);
+  };
+}
 </script>
 </body>
 </html>
