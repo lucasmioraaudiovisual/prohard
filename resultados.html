@@ -41,6 +41,7 @@ label{display:block;font-size:13px;letter-spacing:1.5px;text-transform:uppercase
 .lin{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px}
 .pos{font-size:22px;font-weight:900;color:var(--mut);text-align:center}
 .nome{font-size:19px;font-weight:800;overflow-wrap:anywhere}
+.nome .cao,#quem .cao{color:var(--acc);font-weight:700;font-size:.85em;margin-left:8px}
 .nome small{display:block;font-size:14px;font-weight:500;color:var(--mut);margin-top:2px}
 .tot{font-size:30px;font-weight:900;color:var(--acc);font-variant-numeric:tabular-nums}
 .tot small{font-size:13px;color:var(--mut);font-weight:600;margin-left:3px}
@@ -79,6 +80,7 @@ const PROVAS = [
   { id: "HORSEBACK AMADOR", mod: "HORSEBACK", sub: "2º dia · a cavalo", cat: "AMADOR", aba: "Horseback Amador" }];
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const nomeCao = s => { const [n, ...c] = String(s).split(" · "); return esc(n) + (c.length ? `<span class="cao">${esc(c.join(" · "))}</span>` : ""); };   // "Nome · Cão"
 const num = v => { const n = parseFloat(String(v).replace(",", ".")); return isNaN(n) ? null : n; };
 const seg = t => /^\d+:\d+$/.test(t) ? t.split(":").reduce((a, b) => a * 60 + +b, 0) : null;
 
@@ -146,7 +148,7 @@ function desenhar() {
       const k = rk ? "r" + r.nome.toUpperCase() : "p" + r.ordem;
       return `<button class="reg ${rk && i < 3 ? "p" + (i + 1) : ""}" data-k="${esc(k)}" aria-expanded="${abertos.has(k)}">
         <div class="lin"><span class="pos">${rk ? i + 1 + "º" : r.ordem}</span>
-        <span class="nome">${esc(r.nome)}<small>${r.tempo ? "Tempo " + esc(r.tempo) : "Sem tempo"}${rk && r.passadas > 1 ? ` · melhor de ${r.passadas} passadas` : ""}</small></span>
+        <span class="nome">${nomeCao(r.nome)}<small>${r.tempo ? "Tempo " + esc(r.tempo) : "Sem tempo"}${rk && r.passadas > 1 ? ` · melhor de ${r.passadas} passadas` : ""}</small></span>
         <span class="tot">${r.total}<small>pts</small></span></div>
         <div class="det"><div class="obs" style="--n:${n}">${Array.from({ length: n }, (_, j) => `<span><small>Obst. ${j + 1}</small>${r.obs[j] ?? "–"}</span>`).join("")}</div>
         ${rk && i ? `<p>${l[0].total - r.total ? `${l[0].total - r.total} pontos atrás do 1º lugar` : "Mesma pontuação do 1º lugar; perde no desempate"}</p>` : ""}</div></button>`;
@@ -181,7 +183,7 @@ async function pista() {
 function relogio() {
   const ver = cr && cr.nome; $("pista").style.display = ver ? "flex" : "none"; if (!ver) return;
   const falta = Math.max(0, (cr.limite || 300000) - cr.usado - (cr.rodando ? performance.now() - quando : 0)), s = Math.ceil(falta / 1000);
-  $("quem").textContent = cr.nome; $("onde").textContent = (PROVAS.find(p => p.id === cr.categoria) || {}).aba || "";
+  $("quem").innerHTML = nomeCao(cr.nome); $("onde").textContent = (PROVAS.find(p => p.id === cr.categoria) || {}).aba || "";
   $("relogio").textContent = String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
   $("relogio").classList.toggle("alerta", s <= 30); $("pista").classList.toggle("rodando", !!cr.rodando);
 }
