@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>ProHard · Resultados</title>
+<!-- App de RESULTADOS (só leitura): mesmo visual do app do juiz, sem PIN e sem botão que altere nota. -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Resultados">
+<meta name="theme-color" content="#0b1220">
+<link rel="apple-touch-icon" href="icone.png">
+<link rel="icon" href="icone.png">
+<style>
+:root{--acc:#f5b400;--bg:#0b1220;--card:#151f35;--line:#26324f;--txt:#f4f6fb;--mut:#8f9bb8;--ok:#2fd08a;--bad:#ff5a6a}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--txt);padding:calc(14px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom));max-width:620px;margin:auto}
+button{font:inherit;color:inherit}
+.topo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 12px}
+h1{font-size:28px;font-weight:900;letter-spacing:3px;text-transform:uppercase;color:var(--acc);line-height:1}
+h1 small{display:block;font-size:13px;letter-spacing:2px;color:var(--mut);font-weight:700;margin-top:5px}
+#estado{font-size:13px;color:var(--mut);text-align:right;display:flex;align-items:center;gap:8px}
+#estado i{width:10px;height:10px;border-radius:50%;background:var(--ok);flex:none}
+#estado.ruim{color:var(--bad)}#estado.ruim i{background:var(--bad)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.seg button{padding:11px 6px;font-size:16px;font-weight:800;letter-spacing:1px;line-height:1.2;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--mut)}
+.seg button small{display:block;font-size:11px;letter-spacing:.5px;opacity:.8}
+.seg button.on{border-color:var(--acc);background:var(--acc);color:#111}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mut);font-weight:600}
+#pista{display:none;align-items:center;justify-content:space-between;gap:12px}
+#pista b{display:block;font-size:22px;margin-top:4px;overflow-wrap:anywhere}
+#pista small{color:var(--mut);font-size:13px}
+#relogio{font-size:44px;font-weight:800;font-variant-numeric:tabular-nums}
+#pista.rodando{border-color:var(--ok)}#relogio.alerta{color:var(--bad)}
+.abas{display:flex;gap:22px;margin:16px 2px 10px;border-bottom:1px solid var(--line)}
+.abas button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 0;font-size:16px;font-weight:800;color:var(--mut)}
+.abas button.on{color:var(--txt);border-color:var(--acc)}
+.reg{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.lin{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px}
+.pos{font-size:22px;font-weight:900;color:var(--mut);text-align:center}
+.nome{font-size:19px;font-weight:800;overflow-wrap:anywhere}
+.nome small{display:block;font-size:14px;font-weight:500;color:var(--mut);margin-top:2px}
+.tot{font-size:30px;font-weight:900;color:var(--acc);font-variant-numeric:tabular-nums}
+.tot small{font-size:13px;color:var(--mut);font-weight:600;margin-left:3px}
+.reg.p1{border:2px solid var(--acc);background:#2a2716}.reg.p1 .pos{color:var(--acc);font-size:28px}
+.reg.p1 .nome{font-size:23px}.reg.p1 .tot{font-size:38px}
+.reg.p2 .pos{color:#cfd6e6}.reg.p3 .pos{color:#d58b4f}
+.det{display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.reg[aria-expanded=true] .det{display:block}
+.obs{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:6px;text-align:center}
+.obs span{background:#0e1628;border-radius:10px;padding:8px 2px;font-size:20px;font-weight:800}
+.obs span small{display:block;font-size:11px;color:var(--mut);font-weight:600}
+.det p{font-size:14px;color:var(--mut);margin-top:10px}
+.vazio{text-align:center;color:var(--mut);padding:34px 14px;font-size:17px;line-height:1.5}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media(min-width:800px){
+  body{max-width:1100px;padding:20px 26px}
+  h1{font-size:38px}.provas{display:grid;grid-template-columns:1.2fr 1fr;gap:8px}
+  .nome{font-size:22px}.lin{grid-template-columns:64px minmax(0,1fr) auto}
+}
+</style>
+</head>
+<body>
+<div class="topo"><h1>ProHard<small>Resultados</small></h1><div id="estado"><span>conectando…</span><i></i></div></div>
+<div class="provas"><div class="seg" id="mods"></div><div class="seg" id="cats"></div></div>
+<div class="card" id="pista"><div><label>Na pista</label><b id="quem"></b><small id="onde"></small></div><div id="relogio"></div></div>
+<div class="abas"><button data-v="ranking">Ranking</button><button data-v="passadas">Todas as passadas</button></div>
+<main id="lista"></main>
+
+<script>
+const PLANILHA = "1stg2IN2urCm0VrwaL-gezteqSEFVwhd0do439PsQARc";
+const APP = "https://script.google.com/macros/s/AKfycbwFugod3-u6D-7OzyCgw92lnDXBbp0efuOoQQsZoS8COZmgcrqMgHkntsORZJFMGBk0/exec";
+const PROVAS = [
+  { id: "ON FOOT PROFISSIONAL", mod: "ON FOOT", sub: "1º dia · a pé", cat: "PROFISSIONAL", aba: "On Foot Profissional" },
+  { id: "ON FOOT AMADOR", mod: "ON FOOT", sub: "1º dia · a pé", cat: "AMADOR", aba: "On Foot Amador" },
+  { id: "HORSEBACK PROFISSIONAL", mod: "HORSEBACK", sub: "2º dia · a cavalo", cat: "PROFISSIONAL", aba: "Horseback Profissional" },
+  { id: "HORSEBACK AMADOR", mod: "HORSEBACK", sub: "2º dia · a cavalo", cat: "AMADOR", aba: "Horseback Amador" }];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const num = v => { const n = parseFloat(String(v).replace(",", ".")); return isNaN(n) ? null : n; };
+const seg = t => /^\d+:\d+$/.test(t) ? t.split(":").reduce((a, b) => a * 60 + +b, 0) : null;
+
+let prova = PROVAS[0], escolheu = false, vista = "ranking", dados = {}, abertos = new Set(), desenhado = "";
+
+/* JSONP: funciona sem login e sem servidor */
+let seq = 0;
+function jsonp(url, param) {
+  return new Promise((ok, erro) => {
+    const cb = "cb" + Date.now() + "_" + (++seq), s = document.createElement("script");
+    const fim = (f, v) => { clearTimeout(t); window[cb] = () => {}; setTimeout(() => delete window[cb], 20000); s.remove(); f(v); };
+    const t = setTimeout(() => fim(erro, new Error("sem resposta")), 9000);
+    window[cb] = r => fim(ok, r); s.onerror = () => fim(erro, new Error("sem conexão"));
+    s.src = url + param(cb) + "&_=" + Date.now(); document.head.appendChild(s);
+  });
+}
+
+/* ---------- notas ---------- */
+async function buscar(p) {
+  const r = await jsonp(`https://docs.google.com/spreadsheets/d/${PLANILHA}/gviz/tq?headers=1&sheet=${encodeURIComponent(p.aba)}`, cb => `&tqx=out:json;responseHandler:${cb}`);
+  if (r.status !== "ok") throw new Error("planilha");
+  const cols = r.table.cols.map(c => (c.label || "").trim());
+  const iObs = cols.map((c, i) => /obst/i.test(c) ? i : -1).filter(i => i >= 0), iT = cols.findIndex(c => /tempo/i.test(c));
+  const regs = r.table.rows.map(l => (l.c || []).map(c => c ? (c.f ?? c.v ?? "") : "")).map(l => {
+    const obs = iObs.map(i => num(l[i]));
+    return { nome: String(l[0] || "").trim(), obs, total: obs.reduce((a, b) => a + (b || 0), 0), tempo: iT < 0 ? "" : String(l[iT] || "") };
+  }).filter(x => x.nome);
+  regs.forEach((x, i) => { x.ordem = i + 1; x.seg = seg(x.tempo); x.top = x.obs.filter(v => v != null).sort((a, b) => b - a); });
+  return regs;
+}
+/* mesma regra do ranking do telão: mais pontos; menor tempo usado; melhor obstáculo, 2º melhor… */
+function cmp(a, b) {
+  let d = b.total - a.total || (a.seg ?? 1e9) - (b.seg ?? 1e9);
+  for (let i = 0; !d && i < Math.max(a.top.length, b.top.length); i++) d = (b.top[i] ?? -1) - (a.top[i] ?? -1);
+  return d;
+}
+function ranking(regs) {
+  const m = new Map();
+  for (const r of regs) {
+    const k = r.nome.toUpperCase(), a = m.get(k);
+    m.set(k, { ...(!a || cmp(r, a) < 0 ? r : a), passadas: (a ? a.passadas : 0) + 1 });
+  }
+  return [...m.values()].sort(cmp);
+}
+
+/* ---------- tela ---------- */
+function cabecalho() {
+  const mods = PROVAS.filter((p, i) => PROVAS.findIndex(x => x.mod === p.mod) === i);
+  $("mods").innerHTML = mods.map(p => `<button class="${p.mod === prova.mod ? "on" : ""}" data-p="${PROVAS.find(x => x.mod === p.mod && x.cat === prova.cat).id}">${p.mod}<small>${p.sub}</small></button>`).join("");
+  $("cats").innerHTML = PROVAS.filter(p => p.mod === prova.mod).map(p => `<button class="${p === prova ? "on" : ""}" data-p="${p.id}">${p.cat}</button>`).join("");
+  document.querySelectorAll(".seg button").forEach(b => b.onclick = () => { escolheu = true; trocar(b.dataset.p); });
+  document.querySelectorAll(".abas button").forEach(b => { b.className = b.dataset.v === vista ? "on" : ""; b.onclick = () => { vista = b.dataset.v; cabecalho(); desenhar(); }; });
+}
+function trocar(id) { prova = PROVAS.find(p => p.id === id) || prova; abertos.clear(); cabecalho(); desenhar(); atualizar(); }
+
+function desenhar() {
+  const regs = dados[prova.id];
+  let h;
+  if (!regs) h = `<div class="vazio">Carregando ${esc(prova.aba)}…</div>`;
+  else if (!regs.length) h = `<div class="vazio">Ainda não há notas em<br><b>${esc(prova.aba)}</b></div>`;
+  else {
+    const n = Math.max(3, ...regs.map(r => r.obs.reduce((a, v, i) => v != null ? i + 1 : a, 0)));
+    const rk = vista === "ranking", l = rk ? ranking(regs) : [...regs].reverse();
+    h = l.map((r, i) => {
+      const k = rk ? "r" + r.nome.toUpperCase() : "p" + r.ordem;
+      return `<button class="reg ${rk && i < 3 ? "p" + (i + 1) : ""}" data-k="${esc(k)}" aria-expanded="${abertos.has(k)}">
+        <div class="lin"><span class="pos">${rk ? i + 1 + "º" : r.ordem}</span>
+        <span class="nome">${esc(r.nome)}<small>${r.tempo ? "Tempo " + esc(r.tempo) : "Sem tempo"}${rk && r.passadas > 1 ? ` · melhor de ${r.passadas} passadas` : ""}</small></span>
+        <span class="tot">${r.total}<small>pts</small></span></div>
+        <div class="det"><div class="obs" style="--n:${n}">${Array.from({ length: n }, (_, j) => `<span><small>Obst. ${j + 1}</small>${r.obs[j] ?? "–"}</span>`).join("")}</div>
+        ${rk && i ? `<p>${l[0].total - r.total ? `${l[0].total - r.total} pontos atrás do 1º lugar` : "Mesma pontuação do 1º lugar; perde no desempate"}</p>` : ""}</div></button>`;
+    }).join("");
+  }
+  if (h === desenhado) return;
+  desenhado = h; $("lista").innerHTML = h;
+  document.querySelectorAll(".reg").forEach(b => b.onclick = () => {
+    const k = b.dataset.k; abertos.has(k) ? abertos.delete(k) : abertos.add(k); desenhar();
+  });
+}
+function estado(ok, txt) { $("estado").className = ok ? "" : "ruim"; $("estado").firstElementChild.textContent = txt; }
+
+let hora = "";
+async function atualizar() {
+  const p = prova;
+  try { dados[p.id] = await buscar(p); hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }); estado(true, "atualizado " + hora); if (p === prova) desenhar(); }
+  catch (e) { estado(false, hora ? "sem conexão · dados de " + hora : "sem conexão"); }
+}
+
+/* ---------- quem está na pista (cronômetro do juiz) ---------- */
+let cr = null, quando = 0;
+async function pista() {
+  try {
+    const s = await jsonp(APP, cb => `?crono=1&callback=${cb}`);
+    cr = { ...s, usado: s.acumulado + (s.rodando ? Math.max(0, s.agora - s.inicio) : 0) }; quando = performance.now();
+    // ao abrir, mostra a prova em que o juiz está; depois respeita a escolha da pessoa
+    if (!escolheu) { escolheu = true; if (PROVAS.some(p => p.id === s.categoria) && s.categoria !== prova.id) trocar(s.categoria); }
+  } catch (e) { if (performance.now() - quando > 20000) cr = null; }   // sem notícia do juiz: esconde
+  relogio();
+}
+function relogio() {
+  const ver = cr && cr.nome; $("pista").style.display = ver ? "flex" : "none"; if (!ver) return;
+  const falta = Math.max(0, (cr.limite || 300000) - cr.usado - (cr.rodando ? performance.now() - quando : 0)), s = Math.ceil(falta / 1000);
+  $("quem").textContent = cr.nome; $("onde").textContent = (PROVAS.find(p => p.id === cr.categoria) || {}).aba || "";
+  $("relogio").textContent = String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+  $("relogio").classList.toggle("alerta", s <= 30); $("pista").classList.toggle("rodando", !!cr.rodando);
+}
+
+/* ---------- ciclo: para quando a tela está apagada ---------- */
+const ciclo = (fn, ms) => (async function r() { if (!document.hidden) await fn(); setTimeout(r, ms); })();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { atualizar(); pista(); } });
+cabecalho(); desenhar(); ciclo(atualizar, 5000); ciclo(pista, 3000); setInterval(relogio, 200);
+</script>
+</body>
+</html>
